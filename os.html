@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ordem de Serviço</title>
+    <!-- Importando Twind (Tailwind via CDN) -->
+    <script src="https://cdn.twind.style" crossorigin></script>
+    <script>
+        twind.install({
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Helvetica', 'Arial', 'sans-serif'],
+                    },
+                    colors: {
+                        gray: {
+                            50: '#f9fafb',
+                            100: '#f3f4f6',
+                            200: '#e5e7eb',
+                            800: '#1f2937',
+                        }
+                    }
+                },
+            },
+        })
+    </script>
+    <style>
+        /* Estilos específicos para impressão */
+        @media print {
+            .no-print { display: none !important; }
+            body { background-color: white; }
+            input, textarea { border: none; background: transparent; resize: none; }
+            /* Remove a aparência de input padrão para parecer texto impresso */
+            input[type="date"]::-webkit-inner-spin-button,
+            input[type="date"]::-webkit-calendar-picker-indicator {
+                display: none;
+                -webkit-appearance: none;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen p-4 md:p-8 text-gray-800">
+
+    <!-- Botões de Ação (Ocultos na impressão) -->
+    <div class="max-w-4xl mx-auto mb-6 flex justify-end gap-4 no-print">
+        <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded shadow transition">
+            🖨️ Imprimir / Salvar PDF
+        </button>
+        <button onclick="limparFormulario()" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded shadow transition">
+            🧹 Limpar
+        </button>
+    </div>
+
+    <!-- Folha da Ordem de Serviço -->
+    <main class="max-w-4xl mx-auto bg-white shadow-lg border border-gray-200 p-8 md:p-12 rounded-sm" id="os-content">
+        
+        <!-- Cabeçalho -->
+        <header class="flex justify-between items-start border-b-2 border-gray-800 pb-6 mb-6">
+            <div>
+                <h1 class="text-3xl font-bold uppercase tracking-wide text-gray-900">Ordem de Serviço</h1>
+                <p class="text-sm text-gray-500 mt-1">Assistência Técnica Especializada</p>
+            </div>
+            <div class="text-right">
+                <div class="flex items-center justify-end gap-2 mb-2">
+                    <label class="font-bold text-gray-700">Nº OS:</label>
+                    <input type="text" id="osNumber" class="font-mono text-xl font-bold text-red-600 w-24 text-right border-b border-gray-300 focus:outline-none focus:border-blue-500" value="0001">
+                </div>
+                <div class="flex items-center justify-end gap-2">
+                    <label class="text-sm text-gray-600">Data:</label>
+                    <input type="date" id="osDate" class="text-sm text-gray-800 text-right border-b border-gray-300 focus:outline-none">
+                </div>
+            </div>
+        </header>
+
+        <!-- Dados do Cliente -->
+        <section class="mb-6">
+            <h2 class="text-sm font-bold uppercase bg-gray-200 p-2 mb-3 border-l-4 border-gray-800">Dados do Cliente</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase">Cliente / Empresa</label>
+                    <input type="text" class="w-full border-b border-gray-300 py-1 focus:outline-none focus:border-blue-500" placeholder="Nome do cliente">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase">CNPJ / CPF</label>
+                    <input type="text" class="w-full border-b border-gray-300 py-1 focus:outline-none focus:border-blue-500" placeholder="000.000.000-00">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase">Telefone / E-mail</label>
+                    <input type="text" class="w-full border-b border-gray-300 py-1 focus:outline-none focus:border-blue-500" placeholder="(00) 00000-0000">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase">Endereço</label>
+                    <input type="text" class="w-full border-b border-gray-300 py-1 focus:outline-none focus:border-blue-500" placeholder="Rua, Número, Bairro">
+                </div>
+            </div>
+        </section>
+
+        <!-- Equipamento -->
+        <section class="mb-6">
+            <h2 class="text-sm font-bold uppercase bg-gray-200 p-2 mb-3 border-l-4 border-gray-800">Equipamento</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase">Equipamento/Produto</label>
+                    <input type="text" class="w-full border-b border-gray-300 py-1 focus:outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase">Marca/Modelo</label>
+                    <input type="text" class="w-full border-b border-gray-300 py-1 focus:outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase">Nº de Série</label>
+                    <input type="text" class="w-full border-b border-gray-300 py-1 focus:outline-none focus:border-blue-500">
+                </div>
+            </div>
+        </section>
+
+        <!-- Detalhes Técnicos -->
+        <section class="mb-6">
+            <div class="mb-4">
+                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Descrição do Problema (Cliente)</label>
+                <textarea rows="2" class="w-full border border-gray-300 rounded p-2 focus:outline-none focus:border-blue-500 text-sm"></textarea>
+            </div>
+            <div class="mb-4">
+                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Diagnóstico Técnico</label>
+                <textarea rows="2" class="w-full border border-gray-300 rounded p-2 focus:outline-none focus:border-blue-500 text-sm bg-gray-50"></textarea>
+            </div>
+            <div class="mb-4">
+                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Serviços a Executar</label>
+                <textarea rows="2" class="w-full border border-gray-300 rounded p-2 focus:outline-none focus:border-blue-500 text-sm"></textarea>
+            </div>
+        </section>
+
+        <!-- Custos e Totais -->
+        <section class="mb-8 border-t-2 border-gray-800 pt-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Coluna Esquerda: Peças e Prazos -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Peças / Materiais Utilizados</label>
+                    <textarea rows="3" class="w-full border border-gray-300 rounded p-2 focus:outline-none focus:border-blue-500 text-sm mb-4"></textarea>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase">Prazo Estimado</label>
+                            <input type="text" class="w-full border-b border-gray-300 py-1 focus:outline-none" placeholder="Ex: 3 dias úteis">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase">Garantia</label>
+                            <input type="text" class="w-full border-b border-gray-300 py-1 focus:outline-none" placeholder="Ex: 90 dias">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coluna Direita: Valores -->
+                <div class="bg-gray-50 p-4 rounded border border-gray-200">
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="text-sm font-medium text-gray-600">Mão de Obra (R$)</label>
+                        <input type="number" id="laborCost" step="0.01" class="w-32 text-right border border-gray-300 rounded p-1 focus:outline-none focus:border-blue-500" oninput="calculateTotal()">
+                    </div>
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="text-sm font-medium text-gray-600">Peças (R$)</label>
+                        <input type="number" id="partsCost" step="0.01" class="w-32 text-right border border-gray-300 rounded p-1 focus:outline-none focus:border-blue-500" oninput="calculateTotal()">
+                    </div>
+                    <div class="border-t border-gray-300 my-2"></div>
+                    <div class="flex justify-between items-center">
+                        <label class="text-lg font-bold text-gray-800">TOTAL (R$)</label>
+                        <input type="text" id="totalCost" readonly class="w-32 text-right font-bold text-xl bg-transparent border-none text-gray-900" value="0.00">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Observações -->
+        <section class="mb-12">
+            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Observações Adicionais</label>
+            <textarea rows="2" class="w-full border-b border-gray-300 py-1 focus:outline-none text-sm italic"></textarea>
+        </section>
+
+        <!-- Assinaturas -->
+        <footer class="grid grid-cols-2 gap-12 mt-12 pt-8">
+            <div class="text-center">
+                <div class="border-t border-gray-400 w-3/4 mx-auto mb-2"></div>
+                <p class="text-sm font-medium text-gray-700">Assinatura do Cliente</p>
+                <p class="text-xs text-gray-500">Declaro estar ciente dos serviços acima.</p>
+            </div>
+            <div class="text-center">
+                <div class="border-t border-gray-400 w-3/4 mx-auto mb-2"></div>
+                <p class="text-sm font-medium text-gray-700">Responsável Técnico</p>
+            </div>
+        </footer>
+
+    </main>
+
+    <script>
+        // Inicializa a data com o dia de hoje
+        document.addEventListener('DOMContentLoaded', () => {
+            const dateInput = document.getElementById('osDate');
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.value = today;
+        });
+
+        // Função para calcular o total automaticamente
+        function calculateTotal() {
+            const labor = parseFloat(document.getElementById('laborCost').value) || 0;
+            const parts = parseFloat(document.getElementById('partsCost').value) || 0;
+            const total = labor + parts;
+
+            // Formata para moeda brasileira
+            document.getElementById('totalCost').value = total.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        // Função para limpar os campos
+        function limparFormulario() {
+            if(confirm('Tem certeza que deseja limpar todos os campos?')) {
+                const inputs = document.querySelectorAll('input:not([type="date"]), textarea');
+                inputs.forEach(input => input.value = '');
+                document.getElementById('totalCost').value = '0.00';
+                // Reseta o número da OS para um padrão se necessário
+                document.getElementById('osNumber').value = '0001';
+            }
+        }
+    </script>
+</body>
+</html>

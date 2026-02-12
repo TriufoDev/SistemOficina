@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão de Clientes - Oficina Mecânica</title>
+    <!-- Importando Twind (Tailwind via CDN) para manter consistência com o sistema -->
+    <script src="https://cdn.twind.style" crossorigin></script>
+    <script>
+        twind.install({
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Helvetica', 'Arial', 'sans-serif'],
+                    },
+                    colors: {
+                        gray: {
+                            50: '#f9fafb',
+                            100: '#f3f4f6',
+                            200: '#e5e7eb',
+                            800: '#1f2937',
+                            900: '#111827',
+                        },
+                        blue: {
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    }
+                },
+            },
+        })
+    </script>
+    <!-- Ícones (Phosphor Icons) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body class="bg-gray-100 min-h-screen text-gray-800 font-sans">
+
+    <div class="max-w-7xl mx-auto p-4 md:p-8">
+        
+        <!-- Cabeçalho da Página -->
+        <header class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900 tracking-tight">Clientes</h1>
+                <p class="text-gray-500 mt-1">Gerencie a base de clientes e histórico de veículos</p>
+            </div>
+            <div class="flex gap-3 w-full md:w-auto">
+                <button class="flex-1 md:flex-none bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded shadow-sm hover:bg-gray-50 flex items-center justify-center gap-2 transition">
+                    <i class="ph ph-file-pdf text-lg"></i> Exportar Lista
+                </button>
+                <button onclick="openModal('clientModal')" class="flex-1 md:flex-none bg-blue-600 text-white px-4 py-2 rounded shadow hover:bg-blue-700 flex items-center justify-center gap-2 transition font-medium">
+                    <i class="ph ph-plus text-lg"></i> Novo Cliente
+                </button>
+            </div>
+        </header>
+
+        <!-- Barra de Pesquisa e Filtros -->
+        <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200 mb-6 flex flex-col md:flex-row gap-4 items-center justify-between">
+            <div class="relative flex-1 w-full">
+                <i class="ph ph-magnifying-glass absolute left-3 top-3 text-gray-400 text-lg"></i>
+                <input type="text" placeholder="Buscar por nome, CPF/CNPJ, telefone ou placa..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition">
+            </div>
+            <div class="flex gap-4 w-full md:w-auto">
+                <select class="w-full md:w-48 border border-gray-300 rounded px-3 py-2 focus:outline-none focus:border-blue-500 bg-white text-gray-700">
+                    <option value="all">Todos os Status</option>
+                    <option value="active">Ativos</option>
+                    <option value="inactive">Inativos</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Tabela de Clientes -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-gray-50 border-b border-gray-200">
+                        <tr>
+                            <th class="p-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Cliente / Documento</th>
+                            <th class="p-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Contato</th>
+                            <th class="p-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Veículo Principal</th>
+                            <th class="p-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Última Visita</th>
+                            <th class="p-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Status</th>
+                            <th class="p-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        <!-- Exemplo de Cliente 1 -->
+                        <tr class="hover:bg-gray-50 transition group">
+                            <td class="p-4">
+                                <div class="font-bold text-gray-900">João da Silva</div>
+                                <div class="text-xs text-gray-500 font-mono">CPF: 123.456.789-00</div>
+                            </td>
+                            <td class="p-4">
+                                <div class="text-sm text-gray-700 flex items-center gap-1"><i class="ph ph-whatsapp-logo text-green-600"></i> (11) 99999-9999</div>
+                                <div class="text-xs text-gray-500">joao@email.com</div>
+                            </td>
+                            <td class="p-4">
+                                <span class="bg-gray-100 text-gray-800 text-xs font-bold px-2 py-1 rounded border border-gray-300">ABC-1234</span>
+                                <span class="text-xs text-gray-500 ml-1 block mt-1">Fiat Uno 2010 - Prata</span>
+                            </td>
+                            <td class="p-4 text-sm text-gray-600">15/10/2023</td>
+                            <td class="p-4">
+                                <span class="bg-green-100 text-green-800 text-xs font-bold px-2 py-1 rounded-full inline-flex items-center gap-1">
+                                    <div class="w-1.5 h-1.5 rounded-full bg-green-600"></div> Ativo
+                                </span>
+                            </td>
+                            <td class="p-4 text-right space-x-1">
+                                <button onclick="openModal('historyModal')" class="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded transition" title="Histórico"><i class="ph ph-clock-counter-clockwise text-xl"></i></button>
+                                <button onclick="openModal('clientModal')" class="p-2 text-gray-500 hover:text-yellow-600 hover:bg-yellow-50 rounded transition" title="Editar"><i class="ph ph-pencil-simple text-xl"></i></button>
+                                <button class="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded transition" title="Excluir"><i class="ph ph-trash text-xl"></i></button>
+                            </td>
+                        </tr>
+                        <!-- Exemplo de Cliente 2 -->
+                        <tr class="hover:bg-gray-50 transition group">
+                            <td class="p-4">
+                                <div class="font-bold text-gray-900">Transportadora Rápida Ltda</div>
+                                <div class="text-xs text-gray-500 font-mono">CNPJ: 00.000.000/0001-99</div>
+                            </td>
+                            <td class="p-4">
+                                <div class="text-sm text-gray-700 flex items-center gap-1"><i class="ph ph-phone"></i> (35) 3421-0000</div>
+                                <div class="text-xs text-gray-500">contato@rapida.com.br</div>
+                            </td>
+                            <td class="p-4">
+                                <span class="bg-gray-100 text-gray-800 text-xs font-bold px-2 py-1 rounded border border-gray-300">XYZ-9876</span>
+                                <span class="text-xs text-gray-500 ml-1 block mt-1">VW Delivery - Branco</span>
+                            </td>
+                            <td class="p-4 text-sm text-gray-600">20/09/2023</td>
+                            <td class="p-4">
+                                <span class="bg-red-100 text-red-800 text-xs font-bold px-2 py-1 rounded-full inline-flex items-center gap-1">
+                                    <div class="w-1.5 h-1.5 rounded-full bg-red-600"></div> Inativo
+                                </span>
+                            </td>
+                            <td class="p-4 text-right space-x-1">
+                                <button onclick="openModal('historyModal')" class="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded transition" title="Histórico"><i class="ph ph-clock-counter-clockwise text-xl"></i></button>
+                                <button onclick="openModal('clientModal')" class="p-2 text-gray-500 hover:text-yellow-600 hover:bg-yellow-50 rounded transition" title="Editar"><i class="ph ph-pencil-simple text-xl"></i></button>
+                                <button class="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded transition" title="Excluir"><i class="ph ph-trash text-xl"></i></button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <!-- Paginação -->
+            <div class="p-4 border-t border-gray-200 flex justify-between items-center text-sm text-gray-600 bg-gray-50">
+                <span>Mostrando 2 de 145 clientes</span>
+                <div class="flex gap-2">
+                    <button class="px-3 py-1 border bg-white rounded hover:bg-gray-100 disabled:opacity-50">Anterior</button>
+                    <button class="px-3 py-1 border bg-white rounded hover:bg-gray-100">Próximo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Novo/Editar Cliente -->
+    <div id="clientModal" class="fixed inset-0 bg-black bg-opacity-60 hidden flex items-center justify-center z-50 p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-lg shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto flex flex-col">
+            <div class="flex justify-between items-center p-6 border-b border-gray-200 sticky top-0 bg-white z-10">
+                <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2"><i class="ph ph-user-plus text-blue-600"></i> Cadastro de Cliente</h2>
+                <button onclick="closeModal('clientModal')" class="text-gray-400 hover:text-gray-700 transition"><i class="ph ph-x text-2xl"></i></button>
+            </div>
+            
+            <div class="p-6 space-y-8">
+                <form class="grid grid-cols-1 md:grid-cols-12 gap-6">
+                    
+                    <!-- Seção: Dados Pessoais -->
+                    <div class="md:col-span-12"><h3 class="text-sm font-bold text-gray-500 uppercase tracking-wider border-b pb-2">Dados Pessoais</h3></div>
+                    
+                    <div class="md:col-span-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nome Completo / Razão Social</label>
+                        <input type="text" class="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    </div>
+                    <div class="md:col-span-3">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">CPF / CNPJ</label>
+                        <input type="text" class="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    </div>
+                    <div class="md:col-span-3">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">RG / IE</label>
+                        <input type="text" class="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    </div>
+                    <div class="md:col-span-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Telefone Principal</label>
+                        <input type="text" class="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    </div>
+                    <div class="md:col-span-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Telefone Secundário</label>
+                        <input type="text" class="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    </div>
+                    <div class="md:col-span-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">E-mail</label>
+                        <input type="email" class="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    </div>
+
+                    <!-- Seção: Endereço -->
+                    <div class="md:col-span-12 mt-2"><h3 class="text-sm font-bold text-gray-500 uppercase tracking-wider border-b pb-2">Endereço</h3></div>
+                    
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">CEP</label>
+                        <input type="text" class="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    </div>
+                    <div class="md:col-span-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Rua</label>
+                        <input type="text" class="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Número</label>
+                        <input type="text" class="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Comp.</label>
+                        <input type="text" class="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    </div>
+                    <div class="md:col-span-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Bairro</label>
+                        <input type="text" class="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    </div>
+                    <div class="md:col-span-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Cidade / Estado</label>
+                        <input type="text" class="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    </div>
+
+                    <!-- Seção: Veículos -->
+                    <div class="md:col-span-12 mt-2 flex justify-between items-end border-b pb-2">
+                        <h3 class="text-sm font-bold text-gray-500 uppercase tracking-wider">Veículos</h3>
+                        <button type="button" class="text-xs bg-blue-50 text-blue-700 px-2 py-1 rounded hover:bg-blue-100 font-bold border border-blue-200">+ Adicionar Veículo</button>
+                    </div>
+                    
+                    <!-- Card de Veículo (Repetível) -->
+                    <div class="md:col-span-12 bg-gray-50 p-4 rounded border border-gray-200 relative group">
+                        <button type="button" class="absolute top-2 right-2 text-gray-400 hover:text-red-500" title="Remover Veículo"><i class="ph ph-trash"></i></button>
+                        <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                            <div><label class="text-xs font-bold text-gray-500">Placa</label><input type="text" class="w-full border border-gray-300 rounded p-1 text-sm uppercase"></div>
+                            <div class="md:col-span-2"><label class="text-xs font-bold text-gray-500">Marca / Modelo</label><input type="text" class="w-full border border-gray-300 rounded p-1 text-sm"></div>
+                            <div><label class="text-xs font-bold text-gray-500">Ano</label><input type="text" class="w-full border border-gray-300 rounded p-1 text-sm"></div>
+                            <div><label class="text-xs font-bold text-gray-500">Cor</label><input type="text" class="w-full border border-gray-300 rounded p-1 text-sm"></div>
+                            <div class="md:col-span-2"><label class="text-xs font-bold text-gray-500">Chassi (Opcional)</label><input type="text" class="w-full border border-gray-300 rounded p-1 text-sm"></div>
+                            <div><label class="text-xs font-bold text-gray-500">KM Atual</label><input type="text" class="w-full border border-gray-300 rounded p-1 text-sm"></div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="p-6 border-t border-gray-200 bg-gray-50 flex justify-end gap-3 sticky bottom-0">
+                <button onclick="closeModal('clientModal')" class="px-6 py-2 bg-white border border-gray-300 rounded text-gray-700 hover:bg-gray-100 font-medium transition">Cancelar</button>
+                <button class="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 shadow font-medium transition flex items-center gap-2"><i class="ph ph-check"></i> Salvar Cliente</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Histórico do Cliente (Side Panel) -->
+    <div id="historyModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-end z-50 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-2xl h-full shadow-2xl overflow-y-auto transform transition-transform duration-300 flex flex-col">
+            <!-- Cabeçalho do Histórico -->
+            <div class="p-8 bg-gray-900 text-white">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h2 class="text-3xl font-bold">João da Silva</h2>
+                        <div class="flex items-center gap-2 mt-2 text-gray-400 text-sm">
+                            <i class="ph ph-calendar"></i> Cliente desde Out/2022
+                            <span class="mx-1">•</span>
+                            <span class="bg-green-900 text-green-300 px-2 py-0.5 rounded text-xs font-bold border border-green-700">ATIVO</span>
+                        </div>
+                    </div>
+                    <button onclick="closeModal('historyModal')" class="text-gray-400 hover:text-white transition"><i class="ph ph-x text-3xl"></i></button>
+                </div>
+                
+                <!-- Resumo Financeiro -->
+                <div class="mt-8 grid grid-cols-3 gap-4">
+                    <div class="bg-gray-800 p-4 rounded border border-gray-700">
+                        <div class="text-xs text-gray-400 uppercase font-bold tracking-wider">Total Gasto</div>
+                        <div class="text-xl font-bold text-green-400 mt-1">R$ 3.450,00</div>
+                    </div>
+                    <div class="bg-gray-800 p-4 rounded border border-gray-700">
+                        <div class="text-xs text-gray-400 uppercase font-bold tracking-wider">Visitas</div>
+                        <div class="text-xl font-bold text-white mt-1">5</div>
+                    </div>
+                    <div class="bg-gray-800 p-4 rounded border border-gray-700">
+                        <div class="text-xs text-gray-400 uppercase font-bold tracking-wider">Pendências</div>
+                        <div class="text-xl font-bold text-gray-300 mt-1">R$ 0,00</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Conteúdo do Histórico -->
+            <div class="p-8 flex-1 bg-gray-50">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="font-bold text-gray-800 text-lg flex items-center gap-2"><i class="ph ph-clipboard-text"></i> Ordens de Serviço</h3>
+                    <button class="text-sm bg-blue-600 text-white px-4 py-2 rounded shadow hover:bg-blue-700 font-medium transition flex items-center gap-2">
+                        <i class="ph ph-plus-circle"></i> Nova OS
+                    </button>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Item de Histórico 1 -->
+                    <div class="bg-white border border-gray-200 rounded-lg p-5 shadow-sm hover:shadow-md transition cursor-pointer group">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-blue-600 text-lg">OS #0045</span>
+                                <span class="text-xs text-gray-400 border border-gray-200 px-1 rounded">15/10/2023</span>
+                            </div>
+                            <span class="bg-green-100 text-green-800 text-xs font-bold px-2 py-1 rounded uppercase">Concluído</span>
+                        </div>
+                        <p class="text-gray-700 mb-3 font-medium">Troca de óleo e pastilhas de freio - Fiat Uno</p>
+                        <div class="flex justify-between items-center border-t pt-3 border-gray-100">
+                            <span class="font-bold text-gray-900 text-lg">R$ 450,00</span>
+                            <span class="text-sm text-blue-600 group-hover:underline flex items-center gap-1">Ver Detalhes <i class="ph ph-arrow-right"></i></span>
+                        </div>
+                    </div>
+
+                    <!-- Item de Histórico 2 -->
+                    <div class="bg-white border border-gray-200 rounded-lg p-5 shadow-sm hover:shadow-md transition cursor-pointer group">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-gray-600 text-lg">OS #0021</span>
+                                <span class="text-xs text-gray-400 border border-gray-200 px-1 rounded">02/05/2023</span>
+                            </div>
+                            <span class="bg-green-100 text-green-800 text-xs font-bold px-2 py-1 rounded uppercase">Concluído</span>
+                        </div>
+                        <p class="text-gray-700 mb-3 font-medium">Revisão Geral 50k km - Fiat Uno</p>
+                        <div class="flex justify-between items-center border-t pt-3 border-gray-100">
+                            <span class="font-bold text-gray-900 text-lg">R$ 1.200,00</span>
+                            <span class="text-sm text-blue-600 group-hover:underline flex items-center gap-1">Ver Detalhes <i class="ph ph-arrow-right"></i></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Observações Internas -->
+                <div class="mt-8">
+                    <h3 class="font-bold text-gray-800 text-sm uppercase mb-2">Observações Internas</h3>
+                    <textarea class="w-full border border-gray-300 rounded p-3 text-sm bg-yellow-50 focus:outline-none focus:border-yellow-400" rows="3" placeholder="Anotações sobre o cliente (preferências, avisos)...">Cliente prefere contato via WhatsApp. Sempre verificar nível de óleo.</textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Funções simples para controle dos Modais
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.remove('hidden');
+            // Pequeno delay para animação se necessário, ou apenas remover hidden
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.add('hidden');
+        }
+        
+        // Fechar modal ao clicar fora
+        window.onclick = function(event) {
+            if (event.target.classList.contains('fixed')) {
+                event.target.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>

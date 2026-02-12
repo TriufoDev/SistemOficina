@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoFix - Sistema de Oficina</title>
+    <!-- Carregando Twind (Tailwind in JS) -->
+    <script src="https://cdn.twind.style" setup></script>
+    <!-- Ícones (Phosphor Icons) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <script>
+        // Configuração do Twind
+        setup({
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            500: '#2563eb', // Azul Royal
+                            600: '#1d4ed8',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                },
+            },
+        })
+    </script>
+    <style>
+        /* Transições suaves */
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        /* Estilos de Impressão */
+        @media print {
+            aside, header, .no-print { display: none !important; }
+            body, main { height: auto; overflow: visible; background: white; padding: 0; }
+            .view-section { display: block !important; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans h-screen flex overflow-hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-white border-r border-gray-200 flex flex-col hidden md:flex">
+        <div class="h-16 flex items-center px-6 border-b border-gray-200">
+            <i class="ph-fill ph-wrench text-brand-500 text-2xl mr-2"></i>
+            <span class="text-xl font-bold text-gray-800">AutoFix</span>
+        </div>
+
+        <nav class="flex-1 px-4 py-6 space-y-2">
+            <button onclick="navigate('dashboard')" class="nav-item w-full flex items-center px-4 py-3 text-gray-600 hover:bg-brand-50 hover:text-brand-600 rounded-lg transition-colors group">
+                <i class="ph ph-squares-four text-xl mr-3"></i>
+                <span class="font-medium">Dashboard</span>
+            </button>
+            <button onclick="navigate('os-list')" class="nav-item w-full flex items-center px-4 py-3 text-gray-600 hover:bg-brand-50 hover:text-brand-600 rounded-lg transition-colors group">
+                <i class="ph ph-clipboard-text text-xl mr-3"></i>
+                <span class="font-medium">Ordens de Serviço</span>
+            </button>
+            <button onclick="navigate('clients')" class="nav-item w-full flex items-center px-4 py-3 text-gray-600 hover:bg-brand-50 hover:text-brand-600 rounded-lg transition-colors group">
+                <i class="ph ph-users text-xl mr-3"></i>
+                <span class="font-medium">Clientes</span>
+            </button>
+            <button onclick="navigate('inventory')" class="nav-item w-full flex items-center px-4 py-3 text-gray-600 hover:bg-brand-50 hover:text-brand-600 rounded-lg transition-colors group">
+                <i class="ph ph-package text-xl mr-3"></i>
+                <span class="font-medium">Estoque</span>
+            </button>
+        </nav>
+
+        <div class="p-4 border-t border-gray-200">
+            <button class="flex items-center text-gray-600 hover:text-red-600 transition-colors">
+                <i class="ph ph-sign-out text-xl mr-2"></i>
+                Sair
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="flex-1 flex flex-col h-screen overflow-hidden">
+        
+        <!-- HEADER -->
+        <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-8">
+            <h2 id="page-title" class="text-lg font-semibold text-gray-700">Visão Geral</h2>
+            
+            <div class="flex items-center gap-4">
+                <button class="p-2 text-gray-500 hover:bg-gray-100 rounded-full relative">
+                    <i class="ph ph-bell text-xl"></i>
+                    <span class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full"></span>
+                </button>
+                <div class="flex items-center gap-3">
+                    <div class="text-right hidden sm:block">
+                        <p class="text-sm font-medium text-gray-900">Carlos Mecânico</p>
+                        <p class="text-xs text-gray-500">Administrador</p>
+                    </div>
+                    <div class="w-10 h-10 bg-brand-500 rounded-full flex items-center justify-center text-white font-bold">
+                        CM
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTENT AREA -->
+        <main class="flex-1 overflow-y-auto p-8 bg-gray-50 relative">
+            
+            <!-- VIEW: DASHBOARD -->
+            <div id="view-dashboard" class="view-section fade-in">
+                <!-- Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-sm text-gray-500 mb-1">O.S. em Aberto</p>
+                                <h3 class="text-3xl font-bold text-gray-800">12</h3>
+                            </div>
+                            <div class="p-2 bg-blue-50 rounded-lg text-blue-600">
+                                <i class="ph ph-wrench text-2xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-sm text-gray-500 mb-1">Faturamento (Mês)</p>
+                                <h3 class="text-3xl font-bold text-gray-800">R$ 14.500</h3>
+                            </div>
+                            <div class="p-2 bg-green-50 rounded-lg text-green-600">
+                                <i class="ph ph-currency-dollar text-2xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-sm text-gray-500 mb-1">Clientes Novos</p>
+                                <h3 class="text-3xl font-bold text-gray-800">8</h3>
+                            </div>
+                            <div class="p-2 bg-purple-50 rounded-lg text-purple-600">
+                                <i class="ph ph-users text-2xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity Table -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                        <h3 class="font-semibold text-gray-800">Últimas Ordens de Serviço</h3>
+                        <button onclick="navigate('os-list')" class="text-sm text-brand-600 hover:underline">Ver todas</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm text-gray-600">
+                            <thead class="bg-gray-50 text-gray-700 font-medium">
+                                <tr>
+                                    <th class="px-6 py-3">ID</th>
+                                    <th class="px-6 py-3">Cliente</th>
+                                    <th class="px-6 py-3">Veículo</th>
+                                    <th class="px-6 py-3">Status</th>
+                                    <th class="px-6 py-3">Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 font-medium">#OS-2024</td>
+                                    <td class="px-6 py-4">João Silva</td>
+                                    <td class="px-6 py-4">Fiat Uno 2010</td>
+                                    <td class="px-6 py-4"><span class="px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs">Em Andamento</span></td>
+                                    <td class="px-6 py-4">R$ 450,00</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 font-medium">#OS-2023</td>
+                                    <td class="px-6 py-4">Maria Oliveira</td>
+                                    <td class="px-6 py-4">Honda Civic</td>
+                                    <td class="px-6 py-4"><span class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs">Concluído</span></td>
+                                    <td class="px-6 py-4">R$ 1.200,00</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: OS LIST -->
+            <div id="view-os-list" class="view-section hidden fade-in">
+                <div class="flex justify-between items-center mb-6">
+                    <div class="relative">
+                        <i class="ph ph-magnifying-glass absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        <input type="text" placeholder="Buscar placa ou cliente..." class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 w-64">
+                    </div>
+                    <button onclick="navigate('os-new')" class="bg-brand-600 text-white px-4 py-2 rounded-lg hover:bg-brand-700 transition flex items-center gap-2">
+                        <i class="ph ph-plus"></i> Nova O.S.
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <table class="w-full text-left text-sm text-gray-600">
+                        <thead class="bg-gray-50 text-gray-700 font-medium">
+                            <tr>
+                                <th class="px-6 py-3">ID</th>
+                                <th class="px-6 py-3">Cliente</th>
+                                <th class="px-6 py-3">Veículo</th>
+                                <th class="px-6 py-3">Serviço</th>
+                                <th class="px-6 py-3">Status</th>
+                                <th class="px-6 py-3">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            <!-- Exemplo de linha -->
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-6 py-4 font-medium">#OS-2024</td>
+                                <td class="px-6 py-4">João Silva</td>
+                                <td class="px-6 py-4">Fiat Uno 2010</td>
+                                <td class="px-6 py-4">Troca de Óleo</td>
+                                <td class="px-6 py-4"><span class="px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs">Em Andamento</span></td>
+                                <td class="px-6 py-4 flex gap-2">
+                                    <button onclick="navigate('os-detail')" class="text-blue-600 hover:text-blue-800"><i class="ph ph-pencil-simple"></i></button>
+                                    <button class="text-red-600 hover:text-red-800"><i class="ph ph-trash"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- VIEW: NEW OS FORM -->
+            <div id="view-os-new" class="view-section hidden fade-in">
+                <div class="max-w-3xl mx-auto bg-white rounded-xl shadow-sm border border-gray-100 p-8">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">Nova Ordem de Serviço</h3>
+                    
+                    <form onsubmit="event.preventDefault(); alert('O.S. Salva com sucesso!'); navigate('os-list');">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Cliente</label>
+                                <input type="text" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:outline-none" placeholder="Nome do cliente">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Telefone</label>
+                                <input type="text" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:outline-none" placeholder="(00) 00000-0000">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Veículo / Modelo</label>
+                                <input type="text" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:outline-none" placeholder="Ex: Honda Civic">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Placa</label>
+                                <input type="text" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:outline-none" placeholder="ABC-1234">
+                            </div>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Descrição do Problema / Serviço</label>
+                            <textarea rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:outline-none" placeholder="Descreva os serviços a serem realizados..."></textarea>
+                        </div>
+
+                        <div class="flex justify-end gap-3">
+                            <button type="button" onclick="navigate('os-list')" class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">Cancelar</button>
+                            <button type="submit" class="px-6 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 shadow-md">Salvar O.S.</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- VIEW: OS DETAIL -->
+            <div id="view-os-detail" class="view-section hidden fade-in">
+                <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <!-- Header / Logo -->
+                    <div class="bg-gray-50 px-8 py-6 border-b border-gray-200 flex justify-between items-start">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 bg-brand-600 rounded-lg flex items-center justify-center text-white text-2xl">
+                                <i class="ph-fill ph-wrench"></i>
+                            </div>
+                            <div>
+                                <h1 class="text-2xl font-bold text-gray-800">AutoFix Oficina</h1>
+                                <p class="text-sm text-gray-500">Rua da Manutenção, 123 - Centro</p>
+                                <p class="text-sm text-gray-500">CNPJ: 00.000.000/0001-00</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <h3 class="text-xl font-bold text-gray-800">ORDEM DE SERVIÇO</h3>
+                            <p class="text-lg text-brand-600 font-mono">#2024</p>
+                            <p class="text-sm text-gray-500 mt-1">Data: 12/10/2023</p>
+                        </div>
+                    </div>
+
+                    <div class="p-8 space-y-6">
+                        <!-- 1. Dados do Cliente -->
+                        <div class="border border-gray-200 rounded-lg p-4">
+                            <h4 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-3 border-b border-gray-100 pb-2">Dados do Cliente</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                                <div>
+                                    <p class="text-gray-500">Cliente / Empresa</p>
+                                    <p class="font-semibold text-gray-800">João Silva Transportes ME</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-500">CNPJ / CPF</p>
+                                    <p class="font-semibold text-gray-800">12.345.678/0001-90</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-500">Telefone / E-mail</p>
+                                    <p class="font-semibold text-gray-800">(11) 99999-9999 | joao@email.com</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-500">Endereço</p>
+                                    <p class="font-semibold text-gray-800">Av. Brasil, 500 - Jardim América</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. Equipamento -->
+                        <div class="border border-gray-200 rounded-lg p-4">
+                            <h4 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-3 border-b border-gray-100 pb-2">Dados do Equipamento / Veículo</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                                <div>
+                                    <p class="text-gray-500">Equipamento</p>
+                                    <p class="font-semibold text-gray-800">Veículo de Passeio</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-500">Marca / Modelo</p>
+                                    <p class="font-semibold text-gray-800">Fiat Uno Mille 2010</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-500">Nº Série / Placa</p>
+                                    <p class="font-semibold text-gray-800">ABC-1234</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3. Problema e Diagnóstico -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <h4 class="font-semibold text-gray-700 mb-2">Descrição do Problema (Cliente)</h4>
+                                <p class="text-sm text-gray-600 italic">"Barulho estranho na parte frontal ao passar em lombadas e luz de óleo piscando."</p>
+                            </div>
+                            <div class="bg-blue-50 p-4 rounded-lg">
+                                <h4 class="font-semibold text-blue-800 mb-2">Diagnóstico Técnico</h4>
+                                <p class="text-sm text-blue-700">Folga na suspensão dianteira e nível de óleo baixo com filtro saturado.</p>
+                            </div>
+                        </div>
+
+                        <!-- 4. Serviços e Peças -->
+                        <div>
+                            <h4 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-3">Serviços e Peças</h4>
+                            <table class="w-full text-left text-sm text-gray-600 border border-gray-200 rounded-lg overflow-hidden">
+                                <thead class="bg-gray-100 text-gray-700">
+                                    <tr>
+                                        <th class="px-4 py-2 border-b">Descrição</th>
+                                        <th class="px-4 py-2 border-b w-24 text-center">Qtd</th>
+                                        <th class="px-4 py-2 border-b w-32 text-right">Unitário</th>
+                                        <th class="px-4 py-2 border-b w-32 text-right">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-100">
+                                    <tr>
+                                        <td class="px-4 py-2">Troca de Óleo 5W30</td>
+                                        <td class="px-4 py-2 text-center">4</td>
+                                        <td class="px-4 py-2 text-right">R$ 45,00</td>
+                                        <td class="px-4 py-2 text-right">R$ 180,00</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-4 py-2">Filtro de Óleo</td>
+                                        <td class="px-4 py-2 text-center">1</td>
+                                        <td class="px-4 py-2 text-right">R$ 35,00</td>
+                                        <td class="px-4 py-2 text-right">R$ 35,00</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-4 py-2">Mão de Obra (Suspensão + Troca)</td>
+                                        <td class="px-4 py-2 text-center">1</td>
+                                        <td class="px-4 py-2 text-right">R$ 150,00</td>
+                                        <td class="px-4 py-2 text-right">R$ 150,00</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- 5. Totais e Prazos -->
+                        <div class="flex flex-col md:flex-row justify-between items-start gap-6 border-t border-gray-200 pt-6">
+                            <div class="w-full md:w-1/2 space-y-2 text-sm">
+                                <p><span class="font-semibold text-gray-700">Prazo Estimado:</span> 2 dias úteis</p>
+                                <p><span class="font-semibold text-gray-700">Garantia:</span> 90 dias para peças e mão de obra</p>
+                                <p><span class="font-semibold text-gray-700">Observações:</span> Pagamento em até 3x no cartão.</p>
+                            </div>
+                            <div class="w-full md:w-1/3 bg-gray-50 p-4 rounded-lg space-y-2">
+                                <div class="flex justify-between text-sm text-gray-600">
+                                    <span>Mão de Obra:</span>
+                                    <span>R$ 150,00</span>
+                                </div>
+                                <div class="flex justify-between text-sm text-gray-600">
+                                    <span>Peças:</span>
+                                    <span>R$ 215,00</span>
+                                </div>
+                                <div class="flex justify-between text-lg font-bold text-gray-800 border-t border-gray-200 pt-2 mt-2">
+                                    <span>Total:</span>
+                                    <span>R$ 365,00</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 6. Assinaturas -->
+                        <div class="grid grid-cols-2 gap-12 mt-12 pt-8">
+                            <div class="text-center">
+                                <div class="border-t border-gray-400 w-3/4 mx-auto mb-2"></div>
+                                <p class="text-sm font-medium text-gray-700">Assinatura do Cliente</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="border-t border-gray-400 w-3/4 mx-auto mb-2"></div>
+                                <p class="text-sm font-medium text-gray-700">Responsável Técnico</p>
+                            </div>
+                        </div>
+
+                        <!-- Botões de Ação (Não aparecem na impressão) -->
+                        <div class="flex justify-end gap-3 pt-8 border-t border-gray-100 no-print">
+                            <button onclick="navigate('os-list')" class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">Voltar</button>
+                            <button onclick="window.print()" class="px-6 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-900 shadow-md flex items-center gap-2">
+                                <i class="ph ph-printer"></i> Imprimir
+                            </button>
+                            <button class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 shadow-md flex items-center gap-2">
+                                <i class="ph ph-check"></i> Finalizar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Placeholder Views -->
+            <div id="view-clients" class="view-section hidden fade-in text-center py-20">
+                <i class="ph ph-users text-6xl text-gray-300 mb-4"></i>
+                <h3 class="text-xl text-gray-500">Módulo de Clientes em desenvolvimento</h3>
+            </div>
+            <div id="view-inventory" class="view-section hidden fade-in text-center py-20">
+                <i class="ph ph-package text-6xl text-gray-300 mb-4"></i>
+                <h3 class="text-xl text-gray-500">Módulo de Estoque em desenvolvimento</h3>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // Lógica simples de roteamento (SPA)
+        function navigate(viewId) {
+            // Esconder todas as views
+            document.querySelectorAll('.view-section').forEach(el => {
+                el.classList.add('hidden');
+            });
+
+            // Remover classe ativa dos links
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('bg-brand-50', 'text-brand-600');
+                el.classList.add('text-gray-600');
+            });
+
+            // Mostrar a view selecionada
+            const target = document.getElementById(`view-${viewId}`);
+            if (target) {
+                target.classList.remove('hidden');
+            }
+
+            // Atualizar título da página
+            const titles = {
+                'dashboard': 'Visão Geral',
+                'os-list': 'Ordens de Serviço',
+                'os-new': 'Nova Ordem de Serviço',
+                'os-detail': 'Detalhes da O.S.',
+                'clients': 'Gestão de Clientes',
+                'inventory': 'Controle de Estoque'
+            };
+            document.getElementById('page-title').innerText = titles[viewId] || 'AutoFix';
+        }
+
+        // Inicializar na dashboard
+        navigate('dashboard');
+    </script>
+</body>
+</html>
